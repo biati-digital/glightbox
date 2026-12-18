@@ -184,6 +184,11 @@ export default class Slide {
             onElement: moreLink,
             withCallback: (event, target) => {
                 event.preventDefault();
+                // Replacing the description below removes this link from the
+                // DOM, so when the click bubbles up to the modal the outside
+                // click handler can no longer tell it came from inside the
+                // slide and closes the lightbox (tablets wider than 768px).
+                event.stopPropagation();
                 const body = document.body;
 
                 let desc = closest(target, '.gslide-desc');
@@ -198,6 +203,10 @@ export default class Slide {
                     onElement: [body, closest(desc, '.gslide-description')],
                     withCallback: (event, target) => {
                         if (event.target.nodeName.toLowerCase() !== 'a') {
+                            // Same as above: collapsing replaces the clicked
+                            // content, don't let the click reach the modal
+                            // outside click handler and close the lightbox.
+                            event.stopPropagation();
                             removeClass(body, 'gdesc-open');
                             addClass(body, 'gdesc-closed');
                             desc.innerHTML = data.smallDescription;
