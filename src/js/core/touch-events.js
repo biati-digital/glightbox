@@ -261,7 +261,10 @@ export default class TouchEvents {
 
             if (!self.isDoubleTap) {
                 self.singleTapTimeout = setTimeout(function () {
-                    self.singleTap.dispatch(evt, self.element);
+                    // An earlier tap may still be pending after destroy().
+                    if (self.singleTap) {
+                        self.singleTap.dispatch(evt, self.element);
+                    }
                 }, 250);
             }
         }
