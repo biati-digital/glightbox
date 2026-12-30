@@ -75,14 +75,15 @@ export default function touchNavigation(instance) {
 
     const touchInstance = new TouchEvents(sliderWrapper, {
         touchStart: (e) => {
+            const target = e.targetTouches[0].target;
             process = true;
 
             // TODO: More tests for inline content slides
-            if (hasClass(e.targetTouches[0].target, 'ginner-container') || closest(e.targetTouches[0].target, '.gslide-desc') || e.targetTouches[0].target.nodeName.toLowerCase() == 'a') {
+            if (hasClass(target, 'ginner-container') || hasClass(target, 'gslide-desc') || closest(target, '.gslide-desc') || target.nodeName.toLowerCase() == 'a') {
                 process = false;
             }
 
-            if (closest(e.targetTouches[0].target, '.gslide-inline') && !hasClass(e.targetTouches[0].target.parentNode, 'gslide-inline')) {
+            if (closest(target, '.gslide-inline') && !hasClass(target.parentNode, 'gslide-inline')) {
                 process = false;
             }
 
@@ -270,13 +271,19 @@ export default function touchNavigation(instance) {
             }
             if (evt.direction == 'Left') {
                 if (instance.index == instance.elements.length - 1) {
-                    return resetSlideMove(media);
+                    if (process) {
+                        resetSlideMove(media);
+                    }
+                    return;
                 }
                 instance.nextSlide();
             }
             if (evt.direction == 'Right') {
                 if (instance.index == 0) {
-                    return resetSlideMove(media);
+                    if (process) {
+                        resetSlideMove(media);
+                    }
+                    return;
                 }
                 instance.prevSlide();
             }
